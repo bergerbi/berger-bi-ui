@@ -15,10 +15,10 @@ Every call can take these options:
 |---|---|
 | `title` | Accessible name for the chart. Always pass it. |
 | `yTitle` | Axis title, shown above the y axis. |
-| `unit` | `'₪'`, `'%'`, `'pp'` (נק׳), or none. With `BBI.he = true` (the starter sets it) ₪ shows as `₪14.2 מיליון` / `₪62 אלף`, otherwise `₪14.2M`. |
+| `unit` | `'₪'`, `'%'`, `'pp'` (נק׳), or none. With `BBI.he = true` (the starter sets it) labels and tooltips show `₪14.2 מיליון` / `₪62 אלף`, and the y axis shows plain numbers with the unit once above it ("מיליוני ₪"). Otherwise `₪14.2M`. |
 | `onClick(i, datum)` | Click handler, for example to filter the screen (`BBIShell.set(...)`). |
 
-Every chart shows a tooltip with a comparison, dims the other marks on hover, and runs a label-collision pass. Empty data shows "אין נתונים".
+At most 5 gridlines. Every chart shows a tooltip with a comparison, dims the other marks on hover, and runs a label-collision pass. Empty data shows "אין נתונים".
 
 | Chart | Call | Notes |
 |---|---|---|

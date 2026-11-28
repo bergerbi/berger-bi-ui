@@ -24,14 +24,14 @@
   --bad-xl:#FBEAE7;                                               /* exception row background */
   --good:#1F7A4D; --bad:#B4372B;                                  /* change arrows only */
   --ink:#1D2125; --text:#30343A; --text-2:#50565D; --text-3:#6B7178;  /* text-3 >= 4.5:1 on white */
-  --ghost:#CBD2D8; --line:#E3E7EB; --grid:#EEF0F2;
+  --ghost:#CBD2D8; --line:#E3E7EB; --edge:#E9ECEF; --grid:#EEF0F2;
   --bg:#F4F6F8; --surface:#FFFFFF; --hover:#F1F6FA;
   --demo-bg:#FFF3C4; --demo-ink:#6B5000; --demo-line:#EED77E;
   --hd-bg:var(--ramp-9); --on-hd:#FFFFFF; --on-hd-2:rgba(255,255,255,.72); --hd-hi:rgba(255,255,255,.16);   /* detached top bar */
   --pop-bg:#1D2125; --pop-text:#E8ECF0; --pop-good:#7ED6A5; --pop-bad:#FF9B8F;   /* tooltip, toast (dark box) */
 
   /* ---- TYPE: 3 text sizes + one number size. Nothing else. (v1.4: one step up, after Moris) ---- */
-  --fs-s:13px; --fs-m:15px; --fs-l:20px; --fs-kpi:30px;
+  --fs-s:13px; --fs-m:15px; --fs-l:22px; --fs-kpi:30px;
   --f-ui:"Heebo","Segoe UI",Arial,sans-serif;
   --f-body:var(--f-ui);   /* one font: Heebo has tabular digits by default; Assistant has none (measured) */
 
@@ -44,15 +44,15 @@
   --ease:cubic-bezier(.2,.7,.3,1); --t:.2s;
 }
 /* CEO mode: put .ceo on <html>. Sizes are redeclared here so they really change. */
-.ceo{--fs-s:16px; --fs-m:18px; --fs-l:26px; --fs-kpi:38px; --panel-w:330px; --hd-h:74px}
-@media (min-width:1700px){:root:not(.ceo){--fs-s:13.5px; --fs-m:15.5px; --fs-l:21px; --fs-kpi:32px; --panel-w:300px; --pad:20px; --gap:16px}}
+.ceo{--fs-s:16px; --fs-m:18px; --fs-l:28px; --fs-kpi:38px; --panel-w:330px; --hd-h:74px}
+@media (min-width:1700px){:root:not(.ceo){--fs-s:13.5px; --fs-m:15.5px; --fs-l:23px; --fs-kpi:32px; --panel-w:300px; --pad:20px; --gap:16px}}
 @media (max-height:860px){:root:not(.ceo){--hd-h:62px; --gap:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* dark mode: products only. <html data-theme="dark">, toggled from the user menu */
 [data-theme="dark"]{
   color-scheme:dark;
-  --surface:#151A20; --bg:#0F1318; --line:#2A323B; --grid:#232A32; --hover:#1B222A;
+  --surface:#151A20; --bg:#0F1318; --line:#2A323B; --edge:#222930; --grid:#232A32; --hover:#1B222A;
   --ink:#E8ECF0; --text:#C9D0D7; --text-2:#A4ADB6; --text-3:#8D97A1; --ghost:#3A434D; --cmp:#7A8693;
   --data:var(--ramp-3); --data-l:var(--ramp-5); --data-xl:color-mix(in srgb,var(--ramp-7) 30%,#0F1318); --brand:var(--ramp-3); --strong:var(--ramp-2);
   --good:#5BBE8A; --bad:#E57A6E; --good-mark:#4FAE7C; --bad-mark:#E0675A; --bad-xl:#3A1F1C;
@@ -112,6 +112,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rp-sec{padding:12px 14px 6px}
 .rp-sec.grow{flex:1;overflow:auto;border-bottom:0}
 .rp-t{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-ui);font-size:var(--fs-m);font-weight:600;color:var(--ink);margin-bottom:9px}
+.rp .rp-t{font-size:var(--fs-s);font-weight:500;color:var(--text-3);margin-bottom:7px}
 .coll{position:absolute;top:10px;inset-inline-end:10px;width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);display:grid;place-items:center;color:var(--text-2);cursor:pointer;padding:0}
 .rail{display:none;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
 .rail button{all:unset;cursor:pointer;position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:var(--text-2)}
@@ -122,11 +123,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fg{margin-top:10px} .fg label{display:block;font-size:var(--fs-s);color:var(--text-2);margin-bottom:5px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{padding:3px 9px;border:1px solid var(--line);border-radius:var(--r-chip);font-size:var(--fs-s);color:var(--text-2);background:var(--surface);cursor:pointer}
-.chip.on{border-color:var(--strong);color:var(--on-strong);background:var(--strong)}
+.chip.on{border-color:var(--data-l);color:var(--ink);background:var(--data-xl);font-weight:500}
 /* segmented choice: period, compare-to, granularity, series. One is always on. */
-.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px;gap:2px}
+.seg{display:flex;background:var(--grid);border-radius:var(--r-ctl);padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:none;padding:5px 8px;border-radius:8px;font-size:var(--fs-s);color:var(--text-2);cursor:pointer;white-space:nowrap}
-.seg button.on{background:var(--strong);color:var(--on-strong);font-weight:500}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;outline:1px solid var(--line)}
 .seg+.seg{margin-top:6px}
 
 /* inputs: one look, four states */
@@ -158,8 +159,8 @@ button.sel::after{content:"";width:6px;height:6px;border:solid var(--text-3);bor
 .stale{display:flex;gap:10px;align-items:center;padding:6px 12px;border:1px solid var(--text-3);background:var(--surface);border-radius:var(--r-ctl);font-size:var(--fs-s);color:var(--ink)}
 
 /* KPI band: one bordered strip, hairline dividers, no decoration. Lead = first + wider. */
-.kband{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;flex:none}
-.kpi{flex:1 1 0;padding:9px 16px 10px;border-inline-start:1px solid var(--line);min-width:0}
+.kband{display:flex;background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-card);overflow:hidden;flex:none}
+.kpi{flex:1 1 0;padding:11px 18px 12px;border-inline-start:1px solid var(--edge);min-width:0}
 .kpi:first-child{border-inline-start:0}
 .kpi.lead{flex:1.35 1 0}
 .kpi-l{font-family:var(--f-ui);font-size:var(--fs-s);color:var(--text-2)}
@@ -173,12 +174,12 @@ button.sel::after{content:"";width:6px;height:6px;border:solid var(--text-3);bor
 /* a screen with its own KPI band: <div class="view" data-screen-view="x"> kband + grid </div> */
 .view{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 /* visual grid: 6 visuals, the lead takes 2x2 cells */
-.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;min-height:0}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:14px;min-height:0}
 .grid>.lead{grid-column:span 2;grid-row:span 2}
 .ceo .grid{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.card{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-card);padding:14px 18px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
 .card h3{margin:0;font-family:var(--f-ui);font-size:var(--fs-m);font-weight:600;color:var(--ink)}
-.card .sub{font-size:var(--fs-s);color:var(--text-3)}
+.card .sub{font-size:var(--fs-s);color:var(--text-3);margin-top:1px}
 .card .one{margin-top:6px;padding-top:7px;border-top:1px solid var(--grid);font-size:var(--fs-s);color:var(--text)}
 .card .one b{color:var(--ink);font-weight:600}
 /* how it was counted: one muted line at the card bottom (open month, small base, holidays, what is excluded) */
@@ -197,18 +198,18 @@ button.sel::after{content:"";width:6px;height:6px;border:solid var(--text-3);bor
 .tip b{display:block;font-family:var(--f-ui);margin-bottom:4px}
 
 /* "needs attention" strip (overview, above the KPI band): the top exception + a ranked list with amounts */
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);flex:none;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-card);flex:none;overflow:hidden}
 .h-main{padding:10px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:center}
 .h-kind{grid-column:1/-1;font-size:var(--fs-s);font-weight:600;color:var(--bad);display:flex;align-items:center;gap:6px}
 .h-kind::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bad-mark)}
 .hero h2{margin:1px 0 0;font-size:var(--fs-m);font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-num{grid-row:2/4;grid-column:2;font-size:var(--fs-kpi);font-weight:600;color:var(--bad);letter-spacing:-.5px}
+.h-num{grid-row:2/4;grid-column:2;font-size:var(--fs-kpi);font-weight:600;color:var(--ink);letter-spacing:-.5px}
 .h-num.up{color:var(--good)}
 .hero p{margin:0;color:var(--text-2);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-list{list-style:none;margin:0;padding:5px 0;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.h-list{list-style:none;margin:0;padding:5px 0;border-inline-start:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center}
 .h-list li{display:flex;justify-content:space-between;gap:10px;padding:2px 16px;font-size:var(--fs-s);color:var(--text);cursor:pointer}
 .h-list li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-list li.on{background:var(--bad-xl);color:var(--ink);font-weight:600}
+.h-list li.on{background:var(--bg);color:var(--ink);font-weight:600}
 .h-list b{font-weight:600;flex:none;white-space:nowrap}
 .h-list .n,.kpi-v .n,.hero .n{display:inline}   /* inline-block numbers would let the unit word wrap away */
 /* insights: the kind is a word, not a colored stripe */
@@ -294,7 +295,7 @@ button.sel::after{content:"";width:6px;height:6px;border:solid var(--text-3);bor
   .rp{position:fixed;inset:auto 0 0 0;height:72vh;z-index:var(--z-sheet);border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform var(--t) var(--ease)}
   .app.sheet .rp{transform:none}
   .app.sheet .sheet-bg{display:block;position:fixed;inset:0;background:rgba(15,19,24,.35);z-index:calc(var(--z-sheet) - 1)}
-  .grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:minmax(200px,1fr);overflow:auto}
+  .grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none!important;grid-auto-rows:minmax(200px,1fr);overflow:auto}
   .grid>.lead{grid-column:span 2;grid-row:span 1}
 }
 /* phone < 760: one column, the page may scroll (the only exception to "no scroll") */

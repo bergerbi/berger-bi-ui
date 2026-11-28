@@ -140,16 +140,28 @@
   }
 
   /* ---------- axes ---------- */
+  /* axis labels: with BBI.he the unit is written once above the axis ("₪ מיליון") and ticks are plain numbers */
+  function axLab(ticks, unit) {
+    const m = Math.max(...ticks.map(Math.abs));
+    if (!(window.BBI && window.BBI.he) || unit === "%" || unit === "pp") return { labs: ticks.map(v => fmt(v, unit)), t: "" };
+    if (m < 1e4) return { labs: ticks.map(v => (v < 0 ? "−" : "") + (unit === "₪" ? "₪" : "") + Math.abs(v).toLocaleString("en")), t: "" };   // up to 9,999: plain numbers
+    const [d, cs, pl] = m >= 1e9 ? [1e9, "מיליארדי", "מיליארדים"] : m >= 1e6 ? [1e6, "מיליוני", "מיליונים"] : [1e3, "אלפי", "אלפים"];
+    const t = unit === "₪" ? cs + " ₪" : pl + (unit ? " " + unit : "");
+    return { labs: ticks.map(v => v === 0 ? "0" : (v < 0 ? "−" : "") + String(+(Math.abs(v) / d).toPrecision(3))), t };
+  }
+  /* the unit rides on the highest shown label: "1.5 מיליוני ₪" (RLE + LRE so it reads right-to-left in the LTR svg) */
+  const withUnit = (lab, t) => t ? "\u202B\u202A" + lab + "\u202C " + t + "\u202C" : lab;
   function yAxis(svg, ticks, y, x0, x1, unit, title, fs) {
     const gap = ticks.length > 1 ? Math.abs(y(ticks[0]) - y(ticks[1])) : 99;
     const every = Math.max(1, Math.ceil(fs * 1.5 / Math.max(1, gap)));   // short chart: label every 2nd/3rd line
+    const ax = axLab(ticks, unit), topI = Math.floor((ticks.length - 1) / every) * every;
     ticks.forEach((v, i) => {
       S("line", { x1: x0, x2: x1, y1: y(v), y2: y(v), class: v === 0 ? "ax" : "gl" }, svg);
-      if (i % every === 0) T(svg, x0 - 6, y(v) + fs / 3, fmt(v, unit), "tx", "end");
+      if (i % every === 0) T(svg, x0 - 6, y(v) + fs / 3, i === topI ? withUnit(ax.labs[i], ax.t) : ax.labs[i], "tx", "end");
     });
     if (title) T(svg, x0 - 6, y(ticks[ticks.length - 1]) - fs, title, "tx", "end");
   }
-  const yLeft = (svg, ticks, unit) => Math.max(...ticks.map(v => tw(svg, fmt(v, unit)))) + 10;
+  const yLeft = (svg, ticks, unit, title) => { const ax = axLab(ticks, unit); return Math.max(...ax.labs.map(l => tw(svg, withUnit(l, ax.t))), title ? tw(svg, title) : 0) + 10; };
   /* x labels: keep first, skip so nothing overlaps; last only if it fits; edges anchored inside */
   function xLabels(svg, labels, xc, yb, x0, x1, fs) {
     const ws = labels.map(l => tw(svg, l) + 8), n = labels.length;
@@ -179,10 +191,10 @@
       const tg = arr(o.target, n), thr = o.threshold || .9, hi = new Set(o.highlight || []);
       const fin = v.concat(tg || []).filter(num);
       const L0 = 8, top = fs * 2, bot = fs + 12, R = tg ? tw(svg, o.targetName || "יעד") + 10 : 8;
-      const ticks = nice(Math.min(0, ...fin), Math.max(0, ...fin), Math.floor((h - top - bot) / Math.max(34, fs * 2.8)));
-      const L = Math.max(L0, yLeft(svg, ticks, o.unit));
+      const ticks = nice(Math.min(0, ...fin), Math.max(0, ...fin), Math.min(5, Math.floor((h - top - bot) / Math.max(44, fs * 3.6))));
+      const L = Math.max(L0, yLeft(svg, ticks, o.unit, o.yTitle));
       const y = lin(ticks[0], ticks[ticks.length - 1], h - bot, top);
-      const bw = (w - L - R) / n, bar = Math.max(4, Math.min(28, bw * .55)), xc = i => L + bw * i + bw / 2;
+      const bw = (w - L - R) / n, bar = Math.max(4, Math.min(24, bw * .5)), xc = i => L + bw * i + bw / 2;
       yAxis(svg, ticks, y, L, w - R, o.unit, o.yTitle, fs);
       if (tg) {                                   // IBCS: target = dark tick, grey is reserved for last year
         tg.forEach((t, i) => { if (num(t)) S("line", { x1: xc(i) - bar / 2 - 4, x2: xc(i) + bar / 2 + 4, y1: y(t), y2: y(t), style: "stroke:var(--ink);stroke-width:2" }, svg); });
@@ -225,8 +237,8 @@
       const lo = f ? f.lo || f.values : [], hi = f ? f.hi || f.values : [];
       const fin = v.concat(f ? lo.concat(hi, f.values) : []).filter(num);
       const top = fs * 2, bot = fs + 12;
-      const ticks = nice(Math.min(...fin), Math.max(...fin), Math.floor((h - top - bot) / Math.max(34, fs * 2.8)));
-      const L = yLeft(svg, ticks, o.unit), last = lastReal;
+      const ticks = nice(Math.min(...fin), Math.max(...fin), Math.min(5, Math.floor((h - top - bot) / Math.max(44, fs * 3.6))));
+      const L = yLeft(svg, ticks, o.unit, o.yTitle), last = lastReal;
       const endLab = f ? fmt(f.values[nF - 1], o.unit) : fmt(v[last], o.unit), R = tw(svg, endLab, "tv") + 12;
       const y = lin(ticks[0], ticks[ticks.length - 1], h - bot, top);
       const step = (w - L - R) / Math.max(1, n - 1), x = i => L + step * i;
@@ -266,8 +278,8 @@
     mount(el, o, (svg, w, h, fs) => {
       const prevA = o.prev || [], hid = "bbi-h" + (++UID);
       const fin = o.cur.concat(prevA).filter(num), top = fs * 2 + 4, bot = fs + 12;
-      const ticks = nice(Math.min(0, ...fin), Math.max(0, ...fin), Math.floor((h - top - bot) / Math.max(34, fs * 2.8)));
-      const L = yLeft(svg, ticks, o.unit), R = 8;
+      const ticks = nice(Math.min(0, ...fin), Math.max(0, ...fin), Math.min(5, Math.floor((h - top - bot) / Math.max(44, fs * 3.6))));
+      const L = yLeft(svg, ticks, o.unit, o.yTitle), R = 8;
       const y = lin(ticks[0], ticks[ticks.length - 1], h - bot, top);
       const bw = (w - L - R) / n, bar = Math.max(4, Math.min(20, bw * .32)), xc = i => L + bw * i + bw / 2;
       yAxis(svg, ticks, y, L, w - R, o.unit, o.yTitle, fs);
@@ -336,22 +348,23 @@
       let run = 0;
       const seg = st.map(s => { if (s.total) { run = s.v; return { s, a: 0, b: s.v }; } const a = run; run += s.v; return { s, a, b: run }; });
       const all = seg.flatMap(d => [d.a, d.b]), top = fs * 2, bot = fs + 12;
-      const ticks = nice(Math.min(0, ...all), Math.max(...all), Math.floor((h - top - bot) / Math.max(34, fs * 2.8)));
-      const L = yLeft(svg, ticks, o.unit), R = 8;
+      const ticks = nice(Math.min(0, ...all), Math.max(...all), Math.min(5, Math.floor((h - top - bot) / Math.max(44, fs * 3.6))));
+      const L = yLeft(svg, ticks, o.unit, o.yTitle), R = 8;
       const y = lin(ticks[0], ticks[ticks.length - 1], h - bot, top);
-      const n = seg.length, bw = (w - L - R) / n, bar = Math.min(44, bw * .62), xc = i => L + bw * i + bw / 2;
+      const n = seg.length, bw = (w - L - R) / n, bar = Math.min(36, bw * .5), xc = i => L + bw * i + bw / 2;
       yAxis(svg, ticks, y, L, w - R, o.unit, o.yTitle, fs);
       // value labels: drop the currency sign, then the Hebrew unit word, when labels would touch
       const labOf = (d, cur, c) => { const u = cur ? o.unit : (o.unit === "₪" ? null : o.unit); return d.s.total ? fmt(d.s.v, u, c) : sfmt(d.s.v, u, c); };
       const fits = (cur, c) => seg.every(d => tw(svg, labOf(d, cur, c), "tv") < bw - 4);
-      const cur = fits(true, false), cpt = !cur && !fits(false, false);
+      const cur = fits(true, false), cpt = !cur && !fits(false, false), mid = !cpt || fits(false, true);   // no room at all: label only the totals
       seg.forEach((d, i) => {
         const neg = !d.s.total && d.s.v < 0, g = S("g", {}, svg);
         const bad = o.good === "down" ? !neg : neg;
         const fill = d.s.total ? "var(--strong)" : bad ? EXC : GOOD;
         S("rect", { x: xc(i) - bar / 2, y: y(Math.max(d.a, d.b)), width: bar, height: Math.max(1, Math.abs(y(d.a) - y(d.b))), rx: 3, style: "fill:" + fill }, g);
         if (i < n - 1) S("line", { x1: xc(i) + bar / 2, x2: xc(i + 1) - bar / 2, y1: y(d.b), y2: y(d.b), style: "stroke:var(--ghost);stroke-dasharray:2 2" }, svg);
-        T(g, xc(i), y(Math.max(d.a, d.b)) - 5, labOf(d, cur, cpt), "tv", "middle", fill === EXC ? "fill:var(--bad)" : null);
+        const lab = labOf(d, cur, cpt), lx = Math.min(w - R - tw(svg, lab, "tv") / 2, Math.max(xc(i), L + tw(svg, lab, "tv") / 2 + 2));   // keep clear of the axis
+        if (d.s.total || mid) T(g, lx, y(Math.max(d.a, d.b)) - 5, lab, "tv", "middle", fill === EXC ? "fill:var(--bad)" : null);
         T(svg, xc(i), h - bot + fs + 4, ellipsis(svg, d.s.name, bw - 4), "tx", "middle");   // every step keeps its name
         bind(svg, g, i, d.s.name, () => [[d.s.total ? "סה״כ" : "שינוי", fmt(d.s.v, o.unit)]].concat(d.s.total ? [] : [["אחרי השלב", fmt(d.b, o.unit)]]), o, d.s);
       });
